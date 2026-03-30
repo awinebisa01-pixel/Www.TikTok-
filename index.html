@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>TikTok Coins – Recharge & Send</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f9fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Background TikTok logo */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000000' opacity='0.03'%3E%3Cpath d='M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 1.18.24V9.28a6.3 6.3 0 0 0-1.18-.1 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 10.86 4.69 6.34 6.34 0 0 0 1.83-4.52V9.28a7.6 7.6 0 0 0 4.46 1.43V7.26a4.83 4.83 0 0 1-3.77-4.25z'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 40px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card {
+            position: relative;
+            z-index: 1;
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 24px;
+            backdrop-filter: blur(0px);
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h1 img {
+            height: 32px;
+        }
+
+        .discount-badge {
+            background: #fef3e2;
+            color: #b45f06;
+            padding: 8px 12px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            margin: 12px 0 16px 0;
+            text-align: center;
+            display: inline-block;
+            width: auto;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f3f5;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin: 16px 0;
+            font-weight: 500;
+        }
+        .user-info span:first-child {
+            font-weight: 600;
+        }
+        .user-info span:last-child {
+            color: #0f0f0f;
+        }
+
+        .field {
+            margin-bottom: 20px;
+        }
+        .field label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #2c2e31;
+        }
+        .field input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e1e4e8;
+            border-radius: 16px;
+            font-size: 16px;
+            transition: 0.2s;
+            background: white;
+        }
+        .field input:focus {
+            outline: none;
+            border-color: #fe2c55;
+            box-shadow: 0 0 0 2px rgba(254,44,85,0.2);
+        }
+
+        .packages {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .package-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.1s;
+            background: white;
+        }
+        .package-option.selected {
+            background: #fff0f3;
+            border-color: #fe2c55;
+        }
+        .package-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #fe2c55;
+            margin: 0;
+        }
+        .package-info {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+        }
+        .custom-input {
+            margin-left: 32px;
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .custom-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 1px solid #ddd;
+        }
+
+        .price-preview {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 20px;
+            text-align: right;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        button {
+            width: 100%;
+            background: #fe2c55;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 12px;
+        }
+        button:hover {
+            background: #e01e45;
+            transform: scale(0.98);
+        }
+
+        .send-section {
+            border-top: 1px solid #e9ecef;
+            margin-top: 24px;
+            padding-top: 24px;
+        }
+        .send-section h3 {
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .invite-section {
+            background: linear-gradient(135deg, #fff7e6, #fff0db);
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 24px;
+            text-align: center;
+        }
+        .invite-section p {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #b45f06;
+        }
+        .invite-link {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: white;
+            border-radius: 40px;
+            padding: 4px 4px 4px 16px;
+            border: 1px solid #f1c40f;
+        }
+        .invite-link input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            padding: 8px 0;
+        }
+        .invite-link button {
+            width: auto;
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 14px;
+            background: #f1c40f;
+            color: #2c2e31;
+        }
+
+        /* Toast notification (TikTok style) */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+            animation: fadeInOut 2s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(20px); visibility: hidden; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+        }
+        .modal {
+            background: white;
+            border-radius: 32px;
+            max-width: 340px;
+            width: 90%;
+            padding: 24px;
+            text-align: center;
+        }
+        .modal h3 {
+            margin-bottom: 12px;
+        }
+        .modal button {
+            width: auto;
+            padding: 8px 20px;
+            margin: 8px;
+            display: inline-block;
+        }
+        .small-note {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>
+        <span>🎵 TikTok Coins</span>
+    </h1>
+    <div class="discount-badge">✨ Save around 25% with lower third-party service fee</div>
+
+    <div class="user-info" id="userInfo">
+        <span id="usernameDisplay">Not logged in</span>
+        <span id="balanceDisplay">—</span>
+    </div>
+
+    <div class="field">
+        <label>👤 Enter Username</label>
+        <input type="text" id="usernameInput" placeholder="Your TikTok username">
+    </div>
+
+    <div class="packages" id="packagesContainer"></div>
+
+    <div class="price-preview">
+        Total: <span id="totalPrice">GHS0.00</span>
+    </div>
+
+    <button id="rechargeBtn">Get Coins</button>
+
+    <div class="send-section">
+        <h3>📤 Send Coins</h3>
+        <div class="field">
+            <label>Recipient Username</label>
+            <input type="text" id="sendToInput" placeholder="username">
+        </div>
+        <div class="field">
+            <label>Amount</label>
+            <input type="number" id="sendAmountInput" placeholder="Coins" min="1">
+        </div>
+        <button id="sendBtn">Send Coins</button>
+    </div>
+
+    <div class="invite-section">
+        <p>✨ Invite & get up to $150 per friend ✨<br>More friends, more cash back!</p>
+        <div class="invite-link">
+            <input type="text" id="inviteLinkInput" readonly value="https://tiktok.com/invite/yourcode">
+            <button id="copyInviteBtn">Copy</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------------------
+    //  CONFIGURATION
+    // ------------------------------
+    const STORAGE_KEY = 'tiktok_coin_users';
+    // Coin packages (coins, price in GHS) as shown in image
+    const packages = [
+        { coins: 30, price: 4.10 },
+        { coins: 350, price: 47.85 },
+        { coins: 700, price: 95.65 },
+        { coins: 1400, price: 191.25 },
+        { coins: 3500, price: 478.05 }
+    ];
+    // For custom amount, use the rate of the smallest package (30 coins)
+    const RATE_PER_COIN = 4.10 / 30; // ≈0.1366667
+
+    // Helper functions
+    function loadUsers() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) return JSON.parse(stored);
+        // default demo user
+        return { Garcia14401: { coins: 999999 } };
+    }
+
+    function saveUsers(users) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function getUser(username) {
+        const users = loadUsers();
+        if (!users[username]) {
+            users[username] = { coins: 0 };
+            saveUsers(users);
+        }
+        return users[username];
+    }
+
+    function updateUserCoins(username, delta) {
+        const users = loadUsers();
+        if (!users[username]) return false;
+        users[username].coins += delta;
+        if (users[username].coins < 0) users[username].coins = 0;
+        saveUsers(users);
+        return true;
+    }
+
+    // Calculate price for a given coin amount
+    function calculatePrice(coins) {
+        return (coins * RATE_PER_COIN).toFixed(2);
+    }
+
+    // Show a toast notification (like TikTok)
+    function showToast(message, duration = 2000) {
+        const existing = document.querySelector('.toast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = message;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            if (toast && toast.parentNode) toast.remove();
+        }, duration);
+    }
+
+    // Custom modal (replaces alert/confirm)
+    function showModal(title, message, onConfirm, confirmText = 'OK', cancelText = null) {
+        const existing = document.querySelector('.modal-overlay');
+        if (existing) existing.remove();
+
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal';
+        modalDiv.innerHTML = `
+            <h3>${escapeHtml(title)}</h3>
+            <p>${escapeHtml(message)}</p>
+            <div style="display: flex; justify-content: center; gap: 12px;">
+                ${cancelText ? `<button class="cancel" id="modalCancel">${escapeHtml(cancelText)}</button>` : ''}
+                <button class="confirm" id="modalConfirm">${escapeHtml(confirmText)}</button>
+            </div>
+        `;
+        overlay.appendChild(modalDiv);
+        document.body.appendChild(overlay);
+
+        const confirmBtn = modalDiv.querySelector('#modalConfirm');
+        const cancelBtn = cancelText ? modalDiv.querySelector('#modalCancel') : null;
+        const closeModal = () => overlay.remove();
+
+        confirmBtn.addEventListener('click', () => {
+            closeModal();
+            if (onConfirm) onConfirm();
+        });
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', closeModal);
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // ------------------------------
+    //  UI STATE
+    // ------------------------------
+    let currentUsername = '';
+    let currentCoins = 0;
+    let selectedCoins = 30;
+    let isCustom = false;
+    let customCoinsValue = '';
+
+    // DOM elements
+    const usernameInput = document.getElementById('usernameInput');
+    const usernameDisplay = document.getElementById('usernameDisplay');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const packagesContainer = document.getElementById('packagesContainer');
+    const totalPriceSpan = document.getElementById('totalPrice');
+    const rechargeBtn = document.getElementById('rechargeBtn');
+    const sendToInput = document.getElementById('sendToInput');
+    const sendAmountInput = document.getElementById('sendAmountInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const inviteLinkInput = document.getElementById('inviteLinkInput');
+    const copyInviteBtn = document.getElementById('copyInviteBtn');
+
+    // Render coin packages UI
+    function renderPackages() {
+        packagesContainer.innerHTML = '';
+        packages.forEach(pkg => {
+            const div = document.createElement('div');
+            div.className = `package-option ${!isCustom && selectedCoins === pkg.coins ? 'selected' : ''}`;
+            div.addEventListener('click', () => {
+                isCustom = false;
+                selectedCoins = pkg.coins;
+                renderPackages();
+                updateTotalPrice();
+            });
+            div.innerHTML = `
+                <input type="radio" name="package" ${!isCustom && selectedCoins === pkg.coins ? 'checked' : ''}>
+                <div class="package-info">
+                    <span>🔺 ${pkg.coins}</span>
+                    <span>GHS${pkg.price.toFixed(2)}</span>
+                </div>
+            `;
+            packagesContainer.appendChild(div);
+        });
+
+        // Custom option
+        const customDiv = document.createElement('div');
+        customDiv.className = `package-option ${isCustom ? 'selected' : ''}`;
+        customDiv.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            isCustom = true;
+            renderPackages();
+            updateTotalPrice();
+        });
+        customDiv.innerHTML = `
+            <input type="radio" name="package" ${isCustom ? 'checked' : ''}>
+            <div class="package-info">
+                <span>✨ Custom</span>
+            </div>
+        `;
+        packagesContainer.appendChild(customDiv);
+
+        if (isCustom) {
+            const customInputContainer = document.createElement('div');
+            customInputContainer.className = 'custom-input';
+            customInputContainer.innerHTML = `
+                <input type="number" id="customCoinsInput" placeholder="Enter coins" min="1" value="${customCoinsValue}">
+            `;
+            customDiv.appendChild(customInputContainer);
+            const customInput = document.getElementById('customCoinsInput');
+            if (customInput) {
+                customInput.addEventListener('input', (e) => {
+                    customCoinsValue = e.target.value;
+                    updateTotalPrice();
+                });
+            }
+        }
+    }
+
+    function updateTotalPrice() {
+        let coins = selectedCoins;
+        if (isCustom) {
+            coins = parseInt(customCoinsValue);
+            if (isNaN(coins)) coins = 0;
+        }
+        const price = calculatePrice(coins);
+        totalPriceSpan.textContent = `GHS${price}`;
+    }
+
+    function updateUserDisplay() {
+        if (currentUsername) {
+            const user = getUser(currentUsername);
+            currentCoins = user.coins;
+            usernameDisplay.textContent = currentUsername;
+            balanceDisplay.textContent = `${currentCoins.toLocaleString()} coins`;
+        } else {
+            usernameDisplay.textContent = 'Not logged in';
+            balanceDisplay.textContent = '—';
+        }
+    }
+
+    function login(username) {
+        if (!username.trim()) {
+            showModal('Error', 'Please enter a username');
+            return false;
+        }
+        currentUsername = username.trim();
+        const user = getUser(currentUsername);
+        currentCoins = user.coins;
+        updateUserDisplay();
+        return true;
+    }
+
+    // Recharge (buy coins)
+    function recharge() {
+        if (!currentUsername) {
+            showModal('Error', 'Please enter your username first');
+            return;
+        }
+        let coins = selectedCoins;
+        if (isCustom) {
+            coins = parseInt(customCoinsValue);
+            if (isNaN(coins) || coins <= 0) {
+                showModal('Invalid amount', 'Please enter a valid positive number of coins');
+                return;
+            }
+        }
+        const price = parseFloat(calculatePrice(coins));
+        showModal('Confirm Purchase', `Buy ${coins} TikTok coins for GHS${price.toFixed(2)}?`, () => {
+            updateUserCoins(currentUsername, coins);
+            const user = getUser(currentUsername);
+            currentCoins = user.coins;
+            updateUserDisplay();
+            showToast(`🎉 +${coins} coins!`, 2000);
+        }, 'Buy', 'Cancel');
+    }
+
+    // Send coins with TikTok-like toast
+    function sendCoins() {
+        if (!currentUsername) {
+            showModal('Error', 'Please enter your username first');
+            return;
+        }
+        const recipient = sendToInput.value.trim();
+        const amount = parseInt(sendAmountInput.value);
+        if (!recipient) {
+            showModal('Error', 'Please enter recipient username');
+            return;
+        }
+        if (isNaN(amount) || amount <= 0) {
+            showModal('Error', 'Please enter a valid positive amount');
+            return;
+        }
+        if (amount > currentCoins) {
+            showModal('Error', `Insufficient coins. You have ${currentCoins} coins.`);
+            return;
+        }
+        // Confirmation modal
+        showModal('Confirm Transfer', `Send ${amount} coins to "${recipient}"?`, () => {
+            // Ensure recipient exists (create if not)
+            const users = loadUsers();
+            if (!users[recipient]) {
+                users[recipient] = { coins: 0 };
+                saveUsers(users);
+            }
+            // Perform transfer
+            updateUserCoins(currentUsername, -amount);
+            updateUserCoins(recipient, amount);
+            const updatedUser = getUser(currentUsername);
+            currentCoins = updatedUser.coins;
+            updateUserDisplay();
+            // TikTok-like popup notification
+            showToast(`✅ Sent ${amount} coins to @${recipient}`, 2500);
+            // Clear send fields
+            sendToInput.value = '';
+            sendAmountInput.value = '';
+        }, 'Confirm', 'Cancel');
+    }
+
+    // Invite feature: generate a unique referral link (mock)
+    function generateReferralLink() {
+        if (!currentUsername) return 'https://tiktok.com/invite/guest';
+        return `https://tiktok.com/invite/${currentUsername.toLowerCase()}`;
+    }
+
+    function updateInviteLink() {
+        if (currentUsername) {
+            inviteLinkInput.value = generateReferralLink();
+        } else {
+            inviteLinkInput.value = 'https://tiktok.com/invite/join';
+        }
+    }
+
+    function copyInviteLink() {
+        inviteLinkInput.select();
+        document.execCommand('copy');
+        showToast('🔗 Invite link copied!', 1500);
+        // Optional: simulate reward? We'll just show a toast
+    }
+
+    // ------------------------------
+    //  EVENT LISTENERS
+    // ------------------------------
+    usernameInput.addEventListener('change', () => {
+        login(usernameInput.value);
+        updateInviteLink();
+    });
+
+    rechargeBtn.addEventListener('click', recharge);
+    sendBtn.addEventListener('click', sendCoins);
+    copyInviteBtn.addEventListener('click', copyInviteLink);
+
+    // Initial render
+    renderPackages();
+    updateTotalPrice();
+    // Set demo user
+    usernameInput.value = 'Garcia14401';
+    login('Garcia14401');
+    updateInviteLink();
+</script>
+</body>
+</html>
